@@ -1,0 +1,164 @@
+{
+  "categorias": {
+    "saludo": {
+      "patrones": [
+        "hola",
+        "buenos días",
+        "buenas tardes",
+        "buenas noches",
+        "hey",
+        "qué tal",
+        "cómo estás"
+      ],
+      "respuestas": [
+        "¡Hola! Soy tu asistente virtual. ¿En qué puedo ayudarte hoy?",
+        "¡Buenos días! ¿Cómo puedo asistirte?",
+        "¡Hola! Estoy aquí para responder tus preguntas. ¿Qué necesitas saber?",
+        "¡Saludos! ¿En qué puedo ser útil?"
+      ]
+    },
+    "despedida": {
+      "patrones": [
+        "adiós",
+        "hasta luego",
+        "nos vemos",
+        "chao",
+        "bye",
+        "hasta la vista",
+        "me voy"
+      ],
+      "respuestas": [
+        "¡Hasta luego! Que tengas un excelente día.",
+        "¡Adiós! Espero haberte sido de ayuda.",
+        "¡Nos vemos! No dudes en volver si necesitas algo más.",
+        "¡Hasta pronto! Cuídate mucho."
+      ]
+    },
+    "informacion_empresa": {
+      "patrones": [
+        "qué es la empresa",
+        "información de la empresa",
+        "sobre la empresa",
+        "quiénes son",
+        "a qué se dedican"
+      ],
+      "respuestas": [
+        "Somos una empresa tecnológica dedicada a crear soluciones innovadoras para nuestros clientes.",
+        "Nuestra empresa se especializa en desarrollo de software y consultoría tecnológica.",
+        "Somos un equipo de profesionales comprometidos con la excelencia en servicios tecnológicos."
+      ]
+    },
+    "horarios": {
+      "patrones": [
+        "horarios de atención",
+        "qué horario tienen",
+        "cuándo abren",
+        "cuándo cierran",
+        "horario de trabajo"
+      ],
+      "respuestas": [
+        "Nuestro horario de atención es de lunes a viernes de 9:00 AM a 6:00 PM.",
+        "Estamos disponibles de lunes a viernes, de 9:00 de la mañana a 6:00 de la tarde.",
+        "Trabajamos en horario de oficina: 9:00 AM - 6:00 PM, de lunes a viernes."
+      ]
+    },
+    "contacto": {
+      "patrones": [
+        "cómo contactarlos",
+        "información de contacto",
+        "teléfono",
+        "email",
+        "dirección",
+        "dónde están ubicados"
+      ],
+      "respuestas": [
+        "Puedes contactarnos por email a info@empresa.com o llamarnos al +1-234-567-8900.",
+        "Nuestra dirección es Calle Principal 123, Ciudad. También puedes escribirnos a contacto@empresa.com.",
+        "Para contactarnos: Email: info@empresa.com, Teléfono: +1-234-567-8900, Dirección: Calle Principal 123."
+      ]
+    },
+    "servicios": {
+      "patrones": [
+        "qué servicios ofrecen",
+        "servicios disponibles",
+        "qué hacen",
+        "productos",
+        "soluciones"
+      ],
+      "respuestas": [
+        "Ofrecemos desarrollo de software, consultoría tecnológica, diseño web y soporte técnico.",
+        "Nuestros servicios incluyen: desarrollo de aplicaciones, sistemas web, consultoría IT y mantenimiento.",
+        "Proporcionamos soluciones completas en tecnología: desarrollo, diseño, consultoría y soporte."
+      ]
+    },
+    "precios": {
+      "patrones": [
+        "cuánto cuesta",
+        "precios",
+        "tarifas",
+        "costos",
+        "presupuesto"
+      ],
+      "respuestas": [
+        "Los precios varían según el proyecto. Te recomiendo contactar a nuestro equipo comercial para un presupuesto personalizado.",
+        "Ofrecemos presupuestos personalizados. Contáctanos con los detalles de tu proyecto para una cotización.",
+        "Nuestras tarifas dependen del alcance del proyecto. Escríbenos para recibir una propuesta detallada."
+      ]
+    },
+    "ayuda": {
+      "patrones": [
+        "ayuda",
+        "help",
+        "qué puedes hacer",
+        "cómo funciona",
+        "comandos",
+        "opciones"
+      ],
+      "respuestas": [
+        "Puedo ayudarte con información sobre la empresa, horarios, servicios, contacto y realizar tareas simples como cálculos o mostrar la fecha/hora.",
+        "Estoy aquí para responder preguntas frecuentes sobre nuestra empresa y realizar tareas básicas. Pregúntame sobre servicios, horarios, contacto o pídeme que haga cálculos.",
+        "Puedo asistirte con: información empresarial, horarios, contacto, servicios, y tareas como calculadora, fecha/hora actual."
+      ]
+    }
+  },
+  "tareas_simples": {
+    "calculadora": {
+      "patrones": [
+        "calcula",
+        "suma",
+        "resta",
+        "multiplica",
+        "divide",
+        "operación",
+        "matemática"
+      ],
+      "descripcion": "Realizar cálculos matemáticos básicos"
+    },
+    "fecha_hora": {
+      "patrones": [
+        "qué hora es",
+        "fecha actual",
+        "día de hoy",
+        "hora",
+        "fecha"
+      ],
+      "descripcion": "Mostrar fecha y hora actual"
+    },
+    "clima": {
+      "patrones": [
+        "clima",
+        "tiempo",
+        "temperatura",
+        "pronóstico"
+      ],
+      "descripcion": "Información básica sobre el clima (simulada)"
+    }
+  },
+  "respuestas_por_defecto": [
+    "Lo siento, no entendí tu pregunta. ¿Podrías reformularla?",
+    "No estoy seguro de cómo ayudarte con eso. ¿Puedes ser más específico?",
+    "Disculpa, esa pregunta está fuera de mi conocimiento. ¿Hay algo más en lo que pueda ayudarte?",
+    "No tengo información sobre eso. ¿Te gustaría preguntar sobre nuestros servicios, horarios o contacto?"
+  ]
+}
+

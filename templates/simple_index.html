@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot FAQ - Asistente Virtual</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-content">
+                <div class="bot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="bot-info">
+                    <h1>Asistente Virtual</h1>
+                    <p class="status connected" id="status">Conectado</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="statsBtn" title="Estadísticas">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
+                    <button class="btn-icon" id="clearBtn" title="Limpiar chat">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message welcome-message">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            ¡Hola! Soy tu asistente virtual. Puedo ayudarte con:
+                            <ul>
+                                <li>Información sobre la empresa</li>
+                                <li>Horarios y contacto</li>
+                                <li>Servicios disponibles</li>
+                                <li>Cálculos matemáticos</li>
+                                <li>Fecha y hora actual</li>
+                                <li>Y mucho más...</li>
+                            </ul>
+                            ¿En qué puedo ayudarte hoy?
+                        </div>
+                        <div class="message-time">Ahora</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input type="text" id="messageInput" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
+                <button id="sendBtn" class="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-btn" data-message="¿Qué servicios ofrecen?">
+                    <i class="fas fa-cogs"></i> Servicios
+                </button>
+                <button class="quick-btn" data-message="¿Cuál es su horario?">
+                    <i class="fas fa-clock"></i> Horarios
+                </button>
+                <button class="quick-btn" data-message="¿Cómo puedo contactarlos?">
+                    <i class="fas fa-phone"></i> Contacto
+                </button>
+                <button class="quick-btn" data-message="suma 5 y 3">
+                    <i class="fas fa-calculator"></i> Calculadora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div class="modal" id="statsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Estadísticas del Chat</h2>
+                <button class="close-btn" id="closeStatsModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="statsContent">
+                <div class="loading">Cargando estadísticas...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot Frontend JavaScript Simplificado
+        class SimpleChatbot {
+            constructor() {
+                this.sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                this.isTyping = false;
+                
+                this.initializeElements();
+                this.bindEvents();
+            }
+            
+            initializeElements() {
+                this.elements = {
+                    messageInput: document.getElementById('messageInput'),
+                    sendBtn: document.getElementById('sendBtn'),
+                    chatMessages: document.getElementById('chatMessages'),
+                    typingIndicator: document.getElementById('typingIndicator'),
+                    clearBtn: document.getElementById('clearBtn'),
+                    statsBtn: document.getElementById('statsBtn'),
+                    statsModal: document.getElementById('statsModal'),
+                    closeStatsModal: document.getElementById('closeStatsModal'),
+                    statsContent: document.getElementById('statsContent'),
+                    quickBtns: document.querySelectorAll('.quick-btn')
+                };
+            }
+            
+            bindEvents() {
+                this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                this.elements.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.elements.quickBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const message = btn.getAttribute('data-message');
+                        this.elements.messageInput.value = message;
+                        this.sendMessage();
+                    });
+                });
+                
+                this.elements.clearBtn.addEventListener('click', () => this.clearChat());
+                this.elements.statsBtn.addEventListener('click', () => this.showStats());
+                this.elements.closeStatsModal.addEventListener('click', () => this.hideStats());
+                
+                this.elements.statsModal.addEventListener('click', (e) => {
+                    if (e.target === this.elements.statsModal) {
+                        this.hideStats();
+                    }
+                });
+                
+                this.elements.messageInput.addEventListener('input', () => {
+                    this.updateSendButton();
+                });
+                
+                this.updateSendButton();
+            }
+            
+            updateSendButton() {
+                const hasText = this.elements.messageInput.value.trim().length > 0;
+                this.elements.sendBtn.disabled = !hasText || this.isTyping;
+            }
+            
+            async sendMessage() {
+                const message = this.elements.messageInput.value.trim();
+                if (!message || this.isTyping) return;
+                
+                this.addMessage(message, 'user');
+                this.elements.messageInput.value = '';
+                this.updateSendButton();
+                
+                this.showTypingIndicator();
+                
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            message: message,
+                            session_id: this.sessionId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    this.hideTypingIndicator();
+                    
+                    if (data.success) {
+                        this.addMessage(data.response, 'bot', data.category, data.confidence);
+                    } else {
+                        this.addMessage('Error: ' + data.error, 'bot', 'error', 0);
+                    }
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.addMessage('Error de conexión. Por favor, verifica tu conexión a internet.', 'bot', 'error', 0);
+                }
+                
+                this.scrollToBottom();
+            }
+            
+            addMessage(text, sender, category = '', confidence = 0) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                avatar.innerHTML = sender === 'bot' ? '<i class="fas fa-robot"></i>' : '<i class="fas fa-user"></i>';
+                
+                const content = document.createElement('div');
+                content.className = 'message-content';
+                
+                const textDiv = document.createElement('div');
+                textDiv.className = 'message-text';
+                textDiv.innerHTML = this.formatMessage(text);
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = this.formatTime(new Date());
+                
+                if (sender === 'bot' && category && confidence > 0) {
+                    const metaDiv = document.createElement('div');
+                    metaDiv.className = 'message-meta';
+                    metaDiv.style.fontSize = '11px';
+                    metaDiv.style.color = '#718096';
+                    metaDiv.style.marginTop = '5px';
+                    metaDiv.textContent = `Categoría: ${category} | Confianza: ${(confidence * 100).toFixed(0)}%`;
+                    content.appendChild(metaDiv);
+                }
+                
+                content.appendChild(textDiv);
+                content.appendChild(timeDiv);
+                
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+                
+                this.elements.chatMessages.appendChild(messageDiv);
+                
+                setTimeout(() => {
+                    messageDiv.style.opacity = '1';
+                    messageDiv.style.transform = 'translateY(0)';
+                }, 10);
+            }
+            
+            formatMessage(text) {
+                const urlRegex = /(https?:\\/\\/[^\\s]+)/g;
+                text = text.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+                text = text.replace(/\\n/g, '<br>');
+                return text;
+            }
+            
+            formatTime(date) {
+                return date.toLocaleTimeString('es-ES', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            showTypingIndicator() {
+                this.isTyping = true;
+                this.elements.typingIndicator.style.display = 'flex';
+                this.updateSendButton();
+                this.scrollToBottom();
+            }
+            
+            hideTypingIndicator() {
+                this.isTyping = false;
+                this.elements.typingIndicator.style.display = 'none';
+                this.updateSendButton();
+            }
+            
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.elements.chatMessages.scrollTop = this.elements.chatMessages.scrollHeight;
+                }, 100);
+            }
+            
+            clearChat() {
+                if (confirm('¿Estás seguro de que quieres limpiar el chat?')) {
+                    const welcomeMessage = this.elements.chatMessages.querySelector('.welcome-message').parentElement;
+                    this.elements.chatMessages.innerHTML = '';
+                    this.elements.chatMessages.appendChild(welcomeMessage);
+                    this.sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                }
+            }
+            
+            async showStats() {
+                this.elements.statsModal.classList.add('show');
+                this.elements.statsContent.innerHTML = '<div class="loading">Cargando estadísticas...</div>';
+                
+                try {
+                    const response = await fetch('/api/stats');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.renderStats(data);
+                    } else {
+                        this.elements.statsContent.innerHTML = '<div class="error">Error al cargar estadísticas</div>';
+                    }
+                } catch (error) {
+                    this.elements.statsContent.innerHTML = '<div class="error">Error de conexión</div>';
+                }
+            }
+            
+            renderStats(data) {
+                const html = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.total_sessions}</div>
+                            <div class="stat-label">Sesiones</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.total_messages}</div>
+                            <div class="stat-label">Mensajes</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 15px;">Categorías más consultadas</h3>
+                    <div class="category-stats">
+                        ${Object.entries(data.category_stats)
+                            .sort(([,a], [,b]) => b - a)
+                            .map(([category, count]) => `
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                                    <span style="text-transform: capitalize;">${category}</span>
+                                    <span style="font-weight: 600; color: var(--primary-color);">${count}</span>
+                                </div>
+                            `).join('')}
+                    </div>
+                `;
+                
+                this.elements.statsContent.innerHTML = html;
+            }
+            
+            hideStats() {
+                this.elements.statsModal.classList.remove('show');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.chatbot = new SimpleChatbot();
+        });
+    </script>
+</body>
+</html>
+
